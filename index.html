@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kopi Senja Cafe — QR Menu & Payment</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #4e342e;
+      --accent: #d84315;
+      --accent-hover: #bf360c;
+      --bg: #fdfbf7;
+      --card: #ffffff;
+      --text: #2c221e;
+      --muted: #7a6d67;
+      --border: #efe9e1;
+      --success: #2e7d32;
+      --warning: #ef6c00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 96px; }
+    .app { max-width: 520px; margin: 0 auto; min-height: 100vh; background: var(--card); box-shadow: 0 0 28px rgba(0,0,0,0.05); }
+
+    .hero {
+      background: linear-gradient(180deg, rgba(40,24,20,0.35) 0%, rgba(40,24,20,0.92) 100%),
+                  url('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=700&q=80') center/cover no-repeat;
+      color: #fff;
+      padding: 20px 18px 22px;
+    }
+    .topbar-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 34px;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .pill-table { background: var(--accent); color: #fff; }
+    .pill-admin { background: rgba(255,255,255,0.18); color: #fff; }
+    .hero h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .hero p { font-size: 12px; opacity: 0.9; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 16px 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      border: none;
+      background: #f4efe8;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab.active { background: var(--primary); color: #fff; }
+
+    .section { padding: 10px 16px 20px; }
+    .section-title { font-size: 15px; font-weight: 800; color: var(--primary); margin: 8px 0 12px; }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .menu-img {
+      width: 76px;
+      height: 76px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #f4efe8;
+    }
+    .menu-meta { flex: 1; min-width: 0; }
+    .cat-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #fbeae5;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+    .menu-name { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+    .menu-price { font-size: 13px; font-weight: 800; color: var(--accent); }
+
+    .qty-box { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid #d9cfc7;
+      background: #fff;
+      color: var(--primary);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .qty-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .qty-val { min-width: 18px; text-align: center; font-weight: 700; font-size: 14px; }
+
+    .checkout-box {
+      background: #faf7f2;
+      border-top: 1px solid var(--border);
+      padding: 16px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: var(--primary); }
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #dcd2c8;
+      border-radius: 10px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.06);
+      z-index: 20;
+    }
+    .total-label { font-size: 11px; color: var(--muted); }
+    .total-val { font-size: 16px; font-weight: 800; color: var(--accent); }
+    .btn-main {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-main:hover { background: var(--accent-hover); }
+    .btn-success { background: var(--success); }
+    .btn-secondary { background: var(--primary); }
+
+    .view { display: none; padding: 18px 16px; }
+    .view.active { display: block; }
+    .card-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fff;
+      margin-bottom: 14px;
+    }
+    .status-badge {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .st-pending { background: #fff4e5; color: var(--warning); }
+    .st-paid { background: #e8f5e9; color: var(--success); }
+    .line-item { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed #eee; }
+    .line-total { display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; padding-top: 10px; color: var(--primary); }
+    .qr-box {
+      text-align: center;
+      background: #faf7f2;
+      padding: 14px;
+      border-radius: 12px;
+      margin: 14px 0;
+    }
+    .qr-box img { width: 170px; height: 170px; border-radius: 8px; background: #fff; padding: 6px; }
+
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .table-qr-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      background: #faf7f2;
+    }
+    .table-qr-card img { width: 115px; height: 115px; margin: 6px auto; display: block; }
+    .small-note { font-size: 11px; color: var(--muted); line-height: 1.45; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div id="view-menu" class="view active">
+    <div class="hero">
+      <div class="topbar-actions">
+        <span class="pill pill-table" id="badge-meja">MEJA 01</span>
+        <button type="button" class="pill pill-admin" onclick="switchView('admin')">Kasir & QR Meja</button>
+      </div>
+      <h1>Kopi Senja Cafe</h1>
+      <p>Scan QR di meja • Pilih menu • Bayar praktis</p>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" onclick="setCategory('Semua', this)">Semua</button>
+      <button type="button" class="tab" onclick="setCategory('Minuman', this)">Minuman</button>
+      <button type="button" class="tab" onclick="setCategory('Makanan', this)">Makanan</button>
+      <button type="button" class="tab" onclick="setCategory('Snack', this)">Snack</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Daftar Menu</div>
+      <div id="menu-list"></div>
+    </div>
+
+    <div class="checkout-box">
+      <div class="section-title" style="margin-top:0;">Data & Pembayaran</div>
+      <div class="field">
+        <label for="nama-pemesan">Nama Pemesan</label>
+        <input type="text" id="nama-pemesan" placeholder="Contoh: Raka" />
+      </div>
+      <div class="field">
+        <label for="metode-bayar">Metode Pembayaran</label>
+        <select id="metode-bayar">
+          <option value="QRIS">QRIS (Scan Instan)</option>
+          <option value="Kasir">Bayar di Kasir (Tunai / Debit)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div>
+        <div class="total-label">Total (<span id="sum-qty">0</span> item)</div>
+        <div class="total-val" id="sum-total">Rp 0</div>
+      </div>
+      <button type="button" class="btn-main" onclick="createOrder()">Pesan & Bayar</button>
+    </div>
+  </div>
+
+  <div id="view-payment" class="view">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="font-size:18px; color:var(--primary);">Struk & Pembayaran</h2>
+      <button type="button" class="pill" style="background:#f4efe8; color:var(--primary);" onclick="switchView('menu')">← Menu</button>
+    </div>
+    <div id="payment-content" class="card-box"></div>
+  </div>
+
+  <div id="view-admin" class="view">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="font-size:18px; color:var(--primary);">Kasir & QR Meja</h2>
+      <button type="button" class="pill" style="background:#f4efe8; color:var(--primary);" onclick="switchView('menu')">← Menu</button>
+    </div>
+
+    <div class="card-box">
+      <div class="section-title" style="margin-top:0;">Daftar Pesanan (Perangkat Ini)</div>
+      <div id="admin-orders"></div>
+      <p class="small-note">Catatan: Data pesanan disimpan di browser perangkat ini (`localStorage`). Jika ingin pesanan masuk dari HP pelanggan terlihat di HP kasir secara otomatis, hubungkan ke database/backend seperti Supabase atau Firebase.</p>
+    </div>
+
+    <div class="card-box">
+      <div class="section-title" style="margin-top:0;">QR Code Meja (Otomatis Sesuai Link Vercel)</div>
+      <div class="field">
+        <label for="daftar-meja-input">Nomor Meja (pisahkan dengan koma)</label>
+        <input type="text" id="daftar-meja-input" value="01, 02, 03, 04" onchange="renderTableQRs()" />
+      </div>
+      <div class="qr-grid" id="qr-table-grid"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const MENUS = [
+  { id: 1, nama: 'Kopi Susu Gula Aren', kategori: 'Minuman', harga: 18000, gambar: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=400&q=80' },
+  { id: 2, nama: 'Americano Iced', kategori: 'Minuman', harga: 15000, gambar: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=400&q=80' },
+  { id: 3, nama: 'Matcha Latte', kategori: 'Minuman', harga: 22000, gambar: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=400&q=80' },
+  { id: 4, nama: 'Ice Caramel Macchiato', kategori: 'Minuman', harga: 24000, gambar: 'https://images.unsplash.com/photo-1485808191679-5f86510681a2?auto=format&fit=crop&w=400&q=80' },
+  { id: 5, nama: 'Croissant Butter', kategori: 'Makanan', harga: 20000, gambar: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=400&q=80' },
+  { id: 6, nama: 'Spaghetti Carbonara', kategori: 'Makanan', harga: 28000, gambar: 'https://images.unsplash.com/photo-1612874742237-6526221588e3?auto=format&fit=crop&w=400&q=80' },
+  { id: 7, nama: 'Kentang Goreng', kategori: 'Snack', harga: 16000, gambar: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=400&q=80' },
+  { id: 8, nama: 'Roti Bakar Cokelat Keju', kategori: 'Snack', harga: 18000, gambar: 'https://images.unsplash.com/photo-1584776296944-ab6fb57b0bdd?auto=format&fit=crop&w=400&q=80' }
+];
+
+const STORAGE_KEY = 'kopi_senja_vercel_orders_v1';
+const urlParams = new URLSearchParams(window.location.search);
+const currentTable = (urlParams.get('meja') || '01').trim();
+const initialMode = urlParams.get('mode');
+
+let cart = {};
+let activeCategory = 'Semua';
+
+function formatRp(num) {
+  return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+}
+
+function getOrders() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveOrders(orders) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+}
+
+function renderMenus() {
+  const container = document.getElementById('menu-list');
+  const filtered = MENUS.filter(m => activeCategory === 'Semua' || m.kategori === activeCategory);
+
+  container.innerHTML = filtered.map(item => {
+    const qty = cart[item.id] || 0;
+    return `
+      <div class="menu-item">
+        <img src="${item.gambar}" alt="${item.nama}" class="menu-img" />
+        <div class="menu-meta">
+          <span class="cat-tag">${item.kategori}</span>
+          <div class="menu-name">${item.nama}</div>
+          <div class="menu-price">${formatRp(item.harga)}</div>
+        </div>
+        <div class="qty-box">
+          <button type="button" class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>
+          <span class="qty-val">${qty}</span>
+          <button type="button" class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  updateSummary();
+}
+
+function setCategory(cat, btn) {
+  activeCategory = cat;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenus();
+}
+
+function updateQty(id, delta) {
+  const next = (cart[id] || 0) + delta;
+  if (next <= 0) {
+    delete cart[id];
+  } else {
+    cart[id] = next;
+  }
+  renderMenus();
+}
+
+function updateSummary() {
+  let totalQty = 0;
+  let totalHarga = 0;
+  for (const [id, qty] of Object.entries(cart)) {
+    const menu = MENUS.find(m => m.id === Number(id));
+    if (menu) {
+      totalQty += qty;
+      totalHarga += menu.harga * qty;
+    }
+  }
+  document.getElementById('sum-qty').textContent = totalQty;
+  document.getElementById('sum-total').textContent = formatRp(totalHarga);
+}
+
+function createOrder() {
+  const nama = document.getElementById('nama-pemesan').value.trim();
+  const metode = document.getElementById('metode-bayar').value;
+  const items = [];
+  let total = 0;
+
+  for (const [id, qty] of Object.entries(cart)) {
+    const menu = MENUS.find(m => m.id === Number(id));
+    if (menu && qty > 0) {
+      const subtotal = menu.harga * qty;
+      total += subtotal;
+      items.push({ nama: menu.nama, harga: menu.harga, qty, subtotal });
+    }
+  }
+
+  if (items.length === 0) {
+    alert('Pilih minimal 1 menu terlebih dahulu.');
+    return;
+  }
+  if (!nama) {
+    alert('Silakan isi nama pemesan.');
+    document.getElementById('nama-pemesan').focus();
+    return;
+  }
+
+  const orders = getOrders();
+  const newOrder = {
+    id: Date.now().toString().slice(-6),
+    meja: currentTable,
+    nama,
+    metode,
+    status: 'Menunggu Pembayaran',
+    waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+    items,
+    total
+  };
+
+  orders.unshift(newOrder);
+  saveOrders(orders);
+  cart = {};
+  renderMenus();
+  openPayment(newOrder.id);
+}
+
+function openPayment(orderId) {
+  const order = getOrders().find(o => o.id === orderId);
+  const box = document.getElementById('payment-content');
+
+  if (!order) {
+    box.innerHTML = '<p>Pesanan tidak ditemukan.</p>';
+    switchView('payment');
+    return;
+  }
+
+  const isPaid = order.status !== 'Menunggu Pembayaran';
+  const qrPayload = encodeURIComponent(`KOPI-SENJA-ORDER-${order.id}-MEJA-${order.meja}-RP-${order.total}`);
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${qrPayload}`;
+
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
+      <span>Order #${order.id} • Meja <strong>${order.meja}</strong></span>
+      <span>${order.waktu} WIB</span>
+    </div>
+    <div style="font-size:14px; font-weight:700; margin-top:4px;">Pemesan: ${order.nama} (${order.metode})</div>
+
+    <div class="status-badge ${isPaid ? 'st-paid' : 'st-pending'}">${order.status}</div>
+
+    <div>
+      ${order.items.map(it => `
+        <div class="line-item">
+          <span>${it.nama} (${it.qty}x)</span>
+          <strong>${formatRp(it.subtotal)}</strong>
+        </div>
+      `).join('')}
+      <div class="line-total">
+        <span>Total Tagihan</span>
+        <span>${formatRp(order.total)}</span>
+      </div>
+    </div>
+
+    ${!isPaid && order.metode === 'QRIS' ? `
+      <div class="qr-box">
+        <div style="font-weight:800; font-size:14px; color:#005a8d; margin-bottom:6px;">QRIS PEMBAYARAN</div>
+        <img src="${qrUrl}" alt="QRIS Pembayaran" />
+        <p class="small-note" style="margin-top:6px;">Scan kode QR lalu klik tombol konfirmasi di bawah.</p>
+      </div>
+      <button type="button" class="btn-main btn-success" style="width:100%;" onclick="markPaid('${order.id}')">Saya Sudah Bayar</button>
+    ` : !isPaid ? `
+      <div class="qr-box">
+        <p style="font-size:13px; font-weight:700; margin-bottom:4px;">Bayar di Kasir</p>
+        <p class="small-note">Tunjukkan layar ini ke kasir untuk pembayaran tunai atau kartu.</p>
+      </div>
+      <button type="button" class="btn-main btn-success" style="width:100%;" onclick="markPaid('${order.id}')">Konfirmasi Sudah Bayar di Kasir</button>
+    ` : `
+      <div class="qr-box" style="background:#e8f5e9;">
+        <p style="font-size:14px; font-weight:800; color:var(--success);">Pesanan Sedang Disiapkan</p>
+        <p class="small-note">Terima kasih, pesanan Anda akan diantar ke Meja ${order.meja}.</p>
+      </div>
+    `}
+  `;
+
+  switchView('payment');
+}
+
+function markPaid(orderId) {
+  const orders = getOrders().map(o => o.id === orderId ? { ...o, status: 'Lunas (Sedang Diproses)' } : o);
+  saveOrders(orders);
+  openPayment(orderId);
+}
+
+function completeOrder(orderId) {
+  const orders = getOrders().map(o => o.id === orderId ? { ...o, status: 'Selesai' } : o);
+  saveOrders(orders);
+  renderAdmin();
+}
+
+function renderAdmin() {
+  const orders = getOrders();
+  const container = document.getElementById('admin-orders');
+
+  if (orders.length === 0) {
+    container.innerHTML = '<p class="small-note">Belum ada pesanan tercatat di perangkat ini.</p>';
+  } else {
+    container.innerHTML = orders.map(o => `
+      <div class="order-card">
+        <div style="display:flex; justify-content:space-between; font-weight:700;">
+          <span>#${o.id} • Meja ${o.meja} — ${o.nama}</span>
+          <span>${formatRp(o.total)}</span>
+        </div>
+        <div class="small-note" style="margin:4px 0 8px;">${o.metode} • ${o.waktu} • <strong>${o.status}</strong></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="pill btn-secondary" onclick="openPayment('${o.id}')">Lihat Struk</button>
+          ${o.status !== 'Selesai' ? `<button type="button" class="pill" style="background:var(--success); color:#fff;" onclick="completeOrder('${o.id}')">Tandai Selesai</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  renderTableQRs();
+}
+
+function renderTableQRs() {
+  const raw = document.getElementById('daftar-meja-input').value || '01, 02, 03, 04';
+  const tables = raw.split(',').map(s => s.trim()).filter(Boolean);
+  const baseUrl = `${window.location.origin}${window.location.pathname}`;
+
+  document.getElementById('qr-table-grid').innerHTML = tables.map(m => {
+    const link = `${baseUrl}?meja=${encodeURIComponent(m)}`;
+    const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(link)}`;
+    return `
+      <div class="table-qr-card">
+        <div style="font-weight:800; font-size:13px; color:var(--primary);">MEJA ${m}</div>
+        <img src="${qrImg}" alt="QR Meja ${m}" />
+        <div class="small-note" style="word-break:break-all;">${link}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`view-${name}`).classList.add('active');
+  if (name === 'admin') renderAdmin();
+}
+
+document.getElementById('badge-meja').textContent = `MEJA ${currentTable}`;
+renderMenus();
+if (initialMode === 'admin') {
+  switchView('admin');
+}
+</script>
+</body>
+</html>
